@@ -441,8 +441,9 @@ function update() {
   if (alarmOn && targetSec !== null && Math.abs(civSec - targetSec) < 2 && lastCrowDay !== now.getDate()) { lastCrowDay = now.getDate(); crowRooster(false); }
 }
 
-document.getElementById("magnetoLink").href = "https://kautrs." + "github.io/magneto/";
+document.getElementById("magnetoLink").href = "https://kautrs." + "github.io/Magneto/";
 initApp();
+
 (function tick() { update(); setTimeout(tick, 1000 - (Date.now() % 1000)); })();
 </script>
 </body>
