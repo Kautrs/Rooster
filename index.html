@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Rooster • Reloj Solar Verdadero</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230f172a'/><circle cx='50' cy='50' r='36' fill='%23f59e0b'/><text x='50' y='67' font-size='52' text-anchor='middle'>🐓</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><circle cx='50' cy='50' r='36' fill='%23f59e0b'/><text x='50' y='67' font-size='52' text-anchor='middle'>🐓</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:16px;min-height:100vh;transition:opacity .35s,background .35s}
+body.nightstand{background:#020408;opacity:.32}
+body.nightstand:hover,body.nightstand:active{opacity:.95}
+body.widget-mode{padding:6px;align-items:center;min-height:auto;background:#090d16}
+body.widget-mode .app{max-width:300px;gap:0}
+body.widget-mode .card:not(:first-child),body.widget-mode .loc-bar,body.widget-mode .metrics,body.widget-mode .civil-sub{display:none!important}
+body.widget-mode .card:first-child{padding:.85rem 1rem;border-radius:16px;border-color:rgba(245,158,11,.45)}
+body.widget-mode .clock-box{padding:.35rem 0 0}
+body.widget-mode .clock{font-size:2.35rem}
+.app{max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:1.2rem;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+.top,.top-actions,.loc-bar,.cycle-top,.alarm-sub{display:flex;align-items:center;gap:6px}
+.top,.cycle-top,.alarm-sub{justify-content:space-between}
+.brand{font-weight:800;font-size:1.05rem;color:#f59e0b;letter-spacing:.03em}
+.loc-bar{width:100%;margin-top:8px}
+select,button{background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:10px;padding:7px 10px;font-size:.82rem;font-weight:600;cursor:pointer}
+select{flex:1}
+button:hover{border-color:#38bdf8}
+.btn-gps{background:rgba(56,189,248,.14);color:#38bdf8;border-color:rgba(56,189,248,.45);white-space:nowrap}
+.btn-mini{padding:4px 9px;font-size:.74rem;border-radius:8px;background:rgba(148,163,184,.12)}
+.clock-box{text-align:center;padding:.75rem 0}
+.clock-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;font-weight:700}
+.clock{font-size:2.9rem;font-weight:800;color:#f59e0b;font-variant-numeric:tabular-nums;line-height:1.15;text-shadow:0 0 20px rgba(245,158,11,.25);cursor:pointer}
+.civil-sub{font-size:.82rem;color:#cbd5e1;margin-top:3px;font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.m-item{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:8px;text-align:center}
+.m-lbl{font-size:.64rem;color:#94a3b8;text-transform:uppercase}
+.m-val{font-size:.88rem;font-weight:700;color:#38bdf8;margin-top:2px;font-variant-numeric:tabular-nums}
+.sec-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#38bdf8;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.sky-card{padding:1rem 1.2rem}
+.sky-svg{width:100%;height:96px;display:block;overflow:visible}
+.cycle-bar{margin-top:6px;padding-top:8px;border-top:1px solid #334155;display:flex;flex-direction:column;gap:5px}
+.cycle-top{font-size:.73rem;color:#cbd5e1;font-weight:600}
+.cycle-track{width:100%;height:6px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid #334155}
+.cycle-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#f59e0b);border-radius:999px;transition:width .3s}
+.next-pill{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);color:#e0f2fe;font-size:.76rem;font-weight:600;padding:7px 10px;border-radius:10px;margin-bottom:9px;text-align:center;font-variant-numeric:tabular-nums}
+.bio-list{display:flex;flex-direction:column;gap:7px}
+.bio-row{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:border-color .2s}
+.bio-row.active{border-color:#f59e0b;background:rgba(245,158,11,.1)}
+.bio-name{font-size:.84rem;font-weight:700}
+.bio-desc{font-size:.71rem;color:#94a3b8;margin-top:2px}
+.bio-time{font-family:ui-monospace,monospace;font-size:.78rem;font-weight:700;color:#fde68a;text-align:right;white-space:nowrap}
+.golden{background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(15,23,42,.95));border-color:rgba(245,158,11,.45)}
+.alarm-grid{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center}
+.alarm-sub{margin-top:8px}
+.btn-amber{background:rgba(245,158,11,.18);color:#fbbf24;border-color:rgba(245,158,11,.5)}
+.btn-on{background:#f59e0b;color:#0f172a;border-color:#f59e0b;font-weight:800}
+.wake-box{display:none;margin-top:10px;background:rgba(245,158,11,.22);border:1px solid #f59e0b;color:#fef3c7;padding:10px;border-radius:12px;font-size:.83rem;font-weight:700;text-align:center}
+.wake-box.show{display:block}
+</style>
+</head>
+
+
+<body>
+<div class="app">
+  <div class="card">
+    <div class="top">
+      <div class="brand">🐓 ROOSTER • Tiempo Solar Real</div>
+      <div class="top-actions">
+        <span id="coordBadge" style="font-size:.7rem;color:#94a3b8;font-family:monospace">25.68°N, 100.31°W</span>
+        <button class="btn-mini" id="shareBtn" onclick="shareSolar()">📤</button>
+      </div>
+    </div>
+    <div class="loc-bar">
+      <select id="citySel" onchange="selectCity()"></select>
+      <button class="btn-gps" id="gpsBtn" onclick="useGPS()">📍 GPS</button>
+    </div>
+
+    <div class="clock-box">
+      <div class="clock-lbl">Hora Solar Verdadera</div>
+      <div class="clock" id="solarClock" onclick="if(location.search)history.back()">--:--:--</div>
+      <div class="civil-sub" id="civilClock">Hora Civil Local: --:--:--</div>
+    </div>
+
+    <div class="metrics">
+      <div class="m-item"><div class="m-lbl">Elevación Sol</div><div class="m-val" id="sunAlt">--°</div></div>
+      <div class="m-item"><div class="m-lbl">Sol vs. Reloj</div><div class="m-val" id="eotVal">--</div></div>
+      <div class="m-item"><div class="m-lbl">Luz Solar Hoy</div><div class="m-val" id="dayLen">--h --m</div></div>
+    </div>
+  </div>
+
+  <div class="card sky-card">
+    <div class="sec-title" style="margin-bottom:4px">
+      <span>🌤️ Bóveda Celeste Local</span>
+      <span id="skyState" style="color:#f59e0b;font-size:.73rem">--</span>
+    </div>
+    <svg class="sky-svg" viewBox="0 0 320 96">
+      <line x1="12" y1="54" x2="308" y2="54" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <path d="M 24 54 Q 160 -18 296 54" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 24 54 Q 160 110 296 54" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <path id="skyProgress" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+      <circle id="skySun" cx="160" cy="54" r="6.5" fill="#f59e0b"/>
+      <text id="skyRiseLbl" x="24" y="46" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">--:--</text>
+      <text x="160" y="46" fill="#f88338" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.5">CENIT SOLAR</text>
+      <text x="160" y="92" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle" opacity="0.85" letter-spacing="0.5">NADIR SOLAR</text>
+      <text id="skySetLbl" x="296" y="46" fill="#94a3b8" font-size="8.5" text-anchor="middle" font-family="monospace">--:--</text>
+    </svg>
+    <div class="cycle-bar">
+      <div class="cycle-top">
+        <span id="cycleDayTxt">🌍 Ciclo Orbital: Día -- / 365</span>
+                <div style="display:flex;align-items:center;gap:7px">
+          <span id="cycleSeasonTxt" style="color:#38bdf8">--</span>
+          <a id="magnetoLink" href="#" target="_blank" style="text-decoration:none;background:rgba(232,121,249,.16);border:1px solid rgba(232,121,249,.45);color:#f5d0fe;padding:2px 7px;border-radius:6px;font-size:.66rem;font-weight:700;white-space:nowrap">🧲 Ver en 3D</a>
+        </div>
+
+      </div>
+      <div class="cycle-track"><div class="cycle-fill" id="cycleFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span>🧬 Ritmo Biológico Circadiano</span><span id="phaseTag" style="color:#f59e0b">--</span></div>
+    <div class="next-pill" id="nextEventPill">Calculando siguiente fase solar...</div>
+    <div class="bio-list" id="bioList"></div>
+  </div>
+
+  <div class="card golden">
+    <div class="sec-title" style="color:#fbbf24"><span>📸 Hora Dorada Vespertina (+6° a 0°)</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.8rem;color:#e2e8f0">Luz cálida óptima para caminata o foto</span>
+      <span id="goldenVal" style="font-family:monospace;font-weight:800;color:#fde68a;font-size:.88rem">--:-- – --:--</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span>⏰ Alarma Solar del Gallo</span><span id="alarmTargetTxt" style="color:#94a3b8;font-family:monospace">--:--</span></div>
+    <div class="alarm-grid">
+      <select id="alarmDeg" onchange="localStorage.setItem('rooster_deg',this.value);update()">
+        <option value="nautical">🌅 -12° (Luz tenue)</option>
+        <option value="civil" selected>🌤️ -6° (Claridad natural)</option>
+        <option value="sunrise">☀️ 0° (Sol en horizonte)</option>
+      </select>
+      <button class="btn-amber" onclick="crowRooster(true)">🔊 Probar</button>
+      <button id="alarmToggle" onclick="toggleAlarm()">Activar</button>
+    </div>
+    <div class="alarm-sub">
+      <span style="font-size:.72rem;color:#94a3b8">Mantiene pantalla activa al dormir</span>
+      <button class="btn-mini" id="dimBtn" onclick="toggleNightstand()">🌙 Modo Mesita</button>
+    </div>
+    <div class="wake-box" id="wakeBox">
+      <div id="wakeMsg"></div>
+      <button class="btn-on" id="stopCrowBtn" style="display:none;margin-top:8px;width:100%" onclick="stopRooster()">✋ ¡Ya desperté!</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const TrueSolarEngine = (() => {
+  const DEG = Math.PI / 180, RAD = 180 / Math.PI;
+
+  function getDeltaT(gYr) {
+    const t = (gYr - 2000) / 100;
+    if (gYr >= 2005 && gYr <= 2050) return 62.92 + 0.32217 * (gYr - 2000) + 0.005589 * Math.pow(gYr - 2000, 2);
+    if (gYr > 2050 && gYr <= 2150) return -20 + 32 * t * t - 0.5628 * (2150 - gYr);
+    return -20 + 32 * t * t;
+  }
+
+  function getSolarEphemeris(ms) {
+    const tCen = (ms - 946728000000) / (36525 * 86400000), dDays = (ms - 946728000000) / 86400000;
+    const e = 0.016708634 - 0.000042037 * tCen - 0.0000001267 * tCen * tCen;
+    const om = (125.04452 - 1934.136261 * tCen) * DEG;
+    const dPsiDeg = (-17.20 * Math.sin(om) - 1.32 * Math.sin(2 * (280.4665 + 36000.7698 * tCen) * DEG)) / 3600;
+    const dEpsDeg = (9.20 * Math.cos(om) + 0.57 * Math.cos(2 * (280.4665 + 36000.7698 * tCen) * DEG)) / 3600;
+    const epsRad = (23.43929111 - (46.8150 * tCen + 0.00059 * tCen * tCen) / 3600 + dEpsDeg) * DEG;
+    const M = ((357.5291092 + 35999.0502909 * tCen - 0.0001536 * tCen * tCen) % 360) * DEG;
+    const L0 = ((280.4664567 + 36000.76982779 * tCen + dPsiDeg) % 360) * DEG;
+    const y = Math.pow(Math.tan(epsRad / 2), 2);
+    const D = ((297.8501921 + 445267.1114034 * tCen) % 360) * DEG;
+    const gRel = (357.5277233 + 35999.05034 * tCen) * DEG;
+
+    const pert = -0.00203 * Math.sin((2 * Math.PI * dDays) / 398.884) - 0.00195 * Math.sin((2 * Math.PI * dDays) / 583.921)
+      - 0.00015 * Math.sin((2 * Math.PI * dDays) / 378.092) - 0.00015 * Math.sin((2 * Math.PI * dDays) / 779.936)
+      + 0.00018 * Math.sin((2 * Math.PI * dDays) / 433.0) - 1.366 + 0.00165667 * Math.sin(gRel) + 0.000022 * Math.sin(2 * gRel);
+
+    const eotRad = y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) - 0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M);
+    const eotSec = (eotRad * RAD) * 240 - 0.085 * Math.sin(D) + pert;
+
+    const C = ((1.914602 - 0.004817 * tCen - 0.000014 * tCen * tCen) * Math.sin(M) + (0.019993 - 0.000101 * tCen) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M)) * DEG;
+    const appLon = (L0 + C) - (0.00569 + 0.00478 * Math.sin(om)) * DEG;
+    return { eotSec, declRad: Math.asin(Math.sin(epsRad) * Math.sin(appLon)), eclipticLon: ((appLon * RAD) % 360 + 360) % 360 };
+  }
+
+  function now(latDeg, lonDeg, altM = 0, d = new Date()) {
+    const ms = d.getTime(), { eotSec, declRad, eclipticLon } = getSolarEphemeris(ms);
+    const gYr = d.getUTCFullYear() + (d.getUTCMonth() / 12);
+    const dut1 = gYr > 2035 ? (getDeltaT(gYr) - getDeltaT(2035)) : 0;
+    const utcSec = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() + d.getUTCMilliseconds() / 1000 - dut1;
+    const lonSec = (lonDeg / 15) * 3600;
+    const trueSolarSec = (((utcSec + lonSec + eotSec) % 86400) + 86400) % 86400;
+
+    const lRad = latDeg * DEG, haRad = ((trueSolarSec / 3600) - 12) * 15 * DEG;
+    const trueAlt = Math.asin(Math.max(-1, Math.min(1, Math.sin(lRad) * Math.sin(declRad) + Math.cos(lRad) * Math.cos(declRad) * Math.cos(haRad)))) * RAD;
+    let refr = 0;
+    if (trueAlt >= -2.0) {
+      const h = Math.max(-1.0, trueAlt);
+      const P = 1013.25 * Math.pow(1 - (0.0065 * Math.max(-500, Math.min(9000, altM || 0))) / 288.15, 5.25588);
+      refr = ((1.0 / Math.tan((h + 7.31 / (h + 4.4)) * DEG)) * (P / 1010.0) * (283.15 / 293.15)) / 60.0;
+    }
+    const altitudeDeg = trueAlt + refr;
+
+    const civOff = -d.getTimezoneOffset() * 60;
+    const calcEv = (deg, morn, eph = { eotSec, declRad }) => {
+      const cosH = (Math.sin(deg * DEG) - Math.sin(lRad) * Math.sin(eph.declRad)) / (Math.cos(lRad) * Math.cos(eph.declRad));
+      if (cosH >= 1 || cosH <= -1) return null;
+      const half = ((Math.acos(cosH) * RAD) / 15) * 3600;
+      return ((((morn ? 43200 - half : 43200 + half) - lonSec - eph.eotSec + civOff) % 86400) + 86400) % 86400;
+    };
+
+    const sunriseToday = calcEv(-0.833, true), sunset = calcEv(-0.833, false);
+    const daylightSec = (sunriseToday !== null && sunset !== null) ? (((sunset - sunriseToday) % 86400) + 86400) % 86400 : (altitudeDeg > 0 ? 86400 : 0);
+    const civSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+    const mEph = (sunset !== null && civSec > sunset) ? getSolarEphemeris(ms + 86400000) : { eotSec, declRad };
+
+    return {
+      trueSolarSec, eotSec, altitudeDeg, daylightSec, eclipticLon,
+      ev: {
+        nautical: calcEv(-12, true, mEph), civil: calcEv(-6, true, mEph), sunrise: calcEv(-0.833, true, mEph),
+        sunriseToday, noon: (((43200 - lonSec - eotSec + civOff) % 86400) + 86400) % 86400,
+        goldenStart: calcEv(6, false), sunset
+      }
+    };
+  }
+  return { now };
+})();
+
+const CITIES = [
+  ["America/Monterrey","🇲🇽 Monterrey",25.68,-100.31,540],["America/Mexico_City","🇲🇽 Ciudad de México",19.43,-99.13,2240],
+  ["America/Bahia_Banderas","🇲🇽 Guadalajara",20.67,-103.35,1566],["America/Cancun","🇲🇽 Cancún",21.16,-86.85,10],
+  ["America/Tijuana","🇲🇽 Tijuana",32.51,-117.04,20],["America/Hermosillo","🇲🇽 Hermosillo",29.07,-110.96,210],
+  ["America/Chihuahua","🇲🇽 Chihuahua",28.63,-106.07,1415],["America/Merida","🇲🇽 Mérida",20.97,-89.59,10],
+  ["America/Mazatlan","🇲🇽 Mazatlán",23.25,-106.41,10],["America/Bogota","🇨🇴 Bogotá",4.71,-74.07,2640],
+  ["America/Medellin","🇨🇴 Medellín",6.24,-75.58,1495],["America/Lima","🇵🇪 Lima",-12.05,-77.04,154],
+  ["America/Santiago","🇨🇱 Santiago",-33.45,-70.67,570],["America/Argentina/Buenos_Aires","🇦🇷 Buenos Aires",-34.60,-58.38,25],
+  ["America/Argentina/Cordoba","🇦🇷 Córdoba",-31.42,-64.18,400],["America/Sao_Paulo","🇧🇷 São Paulo",-23.55,-46.63,760],
+  ["America/Montevideo","🇺🇾 Montevideo",-34.90,-56.16,43],["America/Caracas","🇻🇪 Caracas",10.48,-66.90,900],
+  ["America/Guayaquil","🇪🇨 Quito",-0.18,-78.47,2850],["America/La_Paz","🇧🇴 La Paz",-16.50,-68.15,3640],
+  ["America/Asuncion","🇵🇾 Asunción",-25.26,-57.58,43],["America/Costa_Rica","🇨🇷 San José",9.93,-84.09,1172],
+  ["America/Panama","🇵🇦 Ciudad de Panamá",8.98,-79.52,10],["America/Guatemala","🇬🇹 Ciudad de Guatemala",14.63,-90.51,1500],
+  ["America/Santo_Domingo","🇩🇴 Santo Domingo",18.49,-69.93,14],["America/New_York","🇺🇸 Nueva York",40.71,-74.01,10],
+  ["America/Chicago","🇺🇸 Chicago",41.88,-87.63,180],["America/Denver","🇺🇸 Denver",39.74,-104.99,1609],
+  ["America/Los_Angeles","🇺🇸 Los Ángeles",34.05,-118.24,71],["America/Phoenix","🇺🇸 Phoenix",33.45,-112.07,331],
+  ["America/Toronto","🇨🇦 Toronto",43.65,-79.38,76],["America/Vancouver","🇨🇦 Vancouver",49.28,-123.12,2],
+  ["Europe/Madrid","🇪🇸 Madrid",40.42,-3.70,650],["Europe/Barcelona","🇪🇸 Barcelona",41.39,2.17,12],
+  ["Europe/London","🇬🇧 Londres",51.51,-0.13,11],["Europe/Paris","🇫🇷 París",48.86,2.35,35],
+  ["Europe/Berlin","🇩🇪 Berlín",52.52,13.40,34],["Europe/Rome","🇮🇹 Roma",41.90,12.50,21],
+  ["Asia/Tokyo","🇯🇵 Tokio",35.68,139.69,40],["Australia/Sydney","🇦🇺 Sídney",-33.87,151.21,3]
+];
+
+let lat = 25.68, lon = -100.31, alt = 540, cityName = "Monterrey";
+let alarmOn = false, wakeLock = null, lastCrowDay = -1, crowTimer = null, crowStep = 0;
+const JOKES = [
+  "¡Ki-ki-ri-kí! El Sol ya está en posición y tu cortisol también. ¡Arriba!",
+  "¡Despierta! Ni los gallos usan el botón de '5 minutos más'.",
+  "¡Ki-ki-ri-kí! Tu reloj biológico acaba de fichar entrada. ¡A conquistar el día!",
+  "¡Arriba humano! La fotosíntesis ya empezó y tú sigues en modo avión."
+];
+
+const pad = n => String(Math.floor(n)).padStart(2, "0");
+const wrapSec = s => ((s % 86400) + 86400) % 86400;
+function fmtAMPM(sec, withSec = false) {
+  if (sec === null || isNaN(sec)) return "--:--";
+  const s = wrapSec(sec);
+  let h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = Math.floor(s % 60);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return withSec ? `${h}:${pad(m)}:${pad(ss)} ${ap}` : `${h}:${pad(m)} ${ap}`;
+}
+
+function initApp() {
+  if (new URLSearchParams(location.search).get("widget") === "1") document.body.classList.add("widget-mode");
+  const svgIcon = `<svg xmlns="http://w3.org" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f172a"/><circle cx="64" cy="64" r="42" fill="#f59e0b"/><text x="64" y="80" font-size="56" text-anchor="middle">🐓</text></svg>`;
+  const manifest = { name: "Rooster • Reloj Solar Verdadero", short_name: "Rooster", start_url: location.href, display: "standalone", background_color: "#0f172a", theme_color: "#0f172a", icons: [{ src: "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon))), sizes: "192x192", type: "image/svg+xml" }] };
+  const link = document.createElement("link");
+  link.rel = "manifest"; link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+  document.head.appendChild(link);
+
+  const sel = document.getElementById("citySel");
+  sel.innerHTML = CITIES.map((c, i) => `<option value="${i}">${c[1]} (${c[3] >= 0 ? "+" : ""}${c[3].toFixed(1)}°)</option>`).join("");
+  const savedDeg = localStorage.getItem("rooster_deg");
+  if (savedDeg) document.getElementById("alarmDeg").value = savedDeg;
+
+  const saved = localStorage.getItem("rooster_loc");
+  if (saved) {
+    const [la, lo, al, idx] = saved.split(",").map(Number);
+    if (!isNaN(la) && !isNaN(lo)) {
+      lat = la; lon = lo; alt = al || 0;
+      if (!isNaN(idx) && CITIES[idx]) { sel.value = idx; cityName = CITIES[idx][1].slice(3).trim(); }
+      else cityName = "tu ubicación";
+      updateCoordLabel(); return;
+    }
+  }
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  let idx = CITIES.findIndex(c => c[0] === tz);
+  if (idx === -1) {
+    const off = new Date().getTimezoneOffset();
+    idx = off !== 0 ? CITIES.reduce((b, c, i) => Math.abs(c[3] + (off / 60) * 15) < Math.abs(CITIES[b][3] + (off / 60) * 15) ? i : b, 0) : 0;
+  }
+  sel.value = idx; [, cityName, lat, lon, alt] = CITIES[idx]; cityName = cityName.slice(3).trim();
+  updateCoordLabel();
+}
+
+function selectCity() {
+  const idx = parseInt(document.getElementById("citySel").value, 10);
+  if (!CITIES[idx]) return;
+  [, cityName, lat, lon, alt] = CITIES[idx]; cityName = cityName.slice(3).trim();
+  localStorage.setItem("rooster_loc", `${lat},${lon},${alt},${idx}`);
+  updateCoordLabel(); update();
+}
+
+function updateCoordLabel() {
+  document.getElementById("coordBadge").textContent = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "E" : "W"}`;
+}
+
+function useGPS() {
+  const btn = document.getElementById("gpsBtn");
+  if (!navigator.geolocation) return;
+  btn.textContent = "⏳...";
+  navigator.geolocation.getCurrentPosition(p => {
+    lat = p.coords.latitude; lon = p.coords.longitude; alt = p.coords.altitude || 0; cityName = "tu ubicación";
+    localStorage.setItem("rooster_loc", `${lat},${lon},${alt},-1`);
+    btn.textContent = "✅ GPS"; updateCoordLabel(); update();
+  }, () => { btn.textContent = "⚠️ GPS"; }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function playTone(vol = 0.15) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), now = ctx.currentTime;
+  [{ f1: 520, f2: 680, t: 0, d: .14 }, { f1: 580, f2: 760, t: .18, d: .14 }, { f1: 660, f2: 880, t: .36, d: .16 }, { f1: 980, f2: 740, t: .56, d: .65 }].forEach(n => {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(n.f1, now + n.t); osc.frequency.exponentialRampToValueAtTime(n.f2, now + n.t + n.d);
+    g.gain.setValueAtTime(.001, now + n.t); g.gain.linearRampToValueAtTime(vol, now + n.t + .03); g.gain.exponentialRampToValueAtTime(.001, now + n.t + n.d);
+    osc.connect(g); g.connect(ctx.destination); osc.start(now + n.t); osc.stop(now + n.t + n.d + .02);
+  });
+}
+
+function crowRooster(isTest = false) {
+  const box = document.getElementById("wakeBox"), stopBtn = document.getElementById("stopCrowBtn");
+  document.getElementById("wakeMsg").textContent = "🐓 " + JOKES[Math.floor(Math.random() * JOKES.length)];
+  box.classList.add("show");
+  if (isTest) { stopBtn.style.display = "none"; playTone(.16); return; }
+  document.body.classList.remove("nightstand"); stopBtn.style.display = "block"; crowStep = 0;
+  const ring = () => { crowStep++; playTone(Math.min(.45, .08 + crowStep * .07)); };
+  ring(); clearInterval(crowTimer); crowTimer = setInterval(ring, 5000);
+}
+
+function stopRooster() { clearInterval(crowTimer); document.getElementById("wakeBox").classList.remove("show"); }
+function toggleNightstand() { document.getElementById("dimBtn").textContent = document.body.classList.toggle("nightstand") ? "☀️ Brillo normal" : "🌙 Modo Mesita"; }
+
+async function toggleAlarm() {
+  alarmOn = !alarmOn;
+  const btn = document.getElementById("alarmToggle");
+  btn.classList.toggle("btn-on", alarmOn); btn.textContent = alarmOn ? "🔔 Activa" : "Activar";
+  if (alarmOn && "wakeLock" in navigator) { try { wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {} }
+  else if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+
+function shareSolar() {
+  const s = TrueSolarEngine.now(lat, lon, alt, new Date());
+  const url = location.protocol.startsWith("http") ? location.href : "https://github.io";
+  const txt = `🐓 En ${cityName} hoy el Cenit Solar es a las ${fmtAMPM(s.ev.noon)} y tenemos ${Math.floor(s.daylightSec / 3600)}h ${Math.floor((s.daylightSec % 3600) / 60)}m de luz real. Sincroniza tu día con Rooster: ${url}`;
+  if (navigator.share) navigator.share({ title: "Rooster Solar", text: txt }).catch(() => {});
+  else if (navigator.clipboard) { navigator.clipboard.writeText(txt); const b = document.getElementById("shareBtn"); b.textContent = "✅"; setTimeout(() => b.textContent = "📤", 2000); }
+}
+
+const inWindow = (nowS, a, b) => (a !== null && b !== null) && (a <= b ? (nowS >= a && nowS <= b) : (nowS >= a || nowS <= b));
+
+function update() {
+  const now = new Date(), s = TrueSolarEngine.now(lat, lon, alt, now);
+  const civSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+  document.getElementById("solarClock").textContent = fmtAMPM(s.trueSolarSec, true);
+  document.getElementById("civilClock").textContent = `Hora Civil Local: ${fmtAMPM(civSec, true)}`;
+  document.getElementById("sunAlt").textContent = `${s.altitudeDeg >= 0 ? "+" : ""}${s.altitudeDeg.toFixed(1)}°`;
+
+  let diff = s.trueSolarSec - civSec;
+  if (diff > 43200) diff -= 86400; if (diff < -43200) diff += 86400;
+  document.getElementById("eotVal").textContent = `${diff >= 0 ? "+" : "-"}${Math.floor(Math.abs(diff) / 60)}m ${Math.floor(Math.abs(diff) % 60)}s`;
+  document.getElementById("dayLen").textContent = `${Math.floor(s.daylightSec / 3600)}h ${Math.floor((s.daylightSec % 3600) / 60)}m`;
+
+  const ev = s.ev, sunDot = document.getElementById("skySun"), prog = document.getElementById("skyProgress");
+  document.getElementById("skyRiseLbl").textContent = fmtAMPM(ev.sunrise);
+  document.getElementById("skySetLbl").textContent = fmtAMPM(ev.sunset);
+  if (ev.sunriseToday !== null && ev.sunset !== null && s.daylightSec > 0) {
+    const el = wrapSec(civSec - ev.sunriseToday);
+    if (el <= s.daylightSec) {
+      const u = el / s.daylightSec, sx = (1 - u) * (1 - u) * 24 + 2 * (1 - u) * u * 160 + u * u * 296, sy = (1 - u) * (1 - u) * 54 + 2 * (1 - u) * u * (-18) + u * u * 54;
+      sunDot.setAttribute("cx", sx.toFixed(1)); sunDot.setAttribute("cy", sy.toFixed(1)); sunDot.setAttribute("fill", s.altitudeDeg < 6 ? "#fb923c" : "#fde047");
+      prog.setAttribute("d", `M 24 54 Q ${((1 - u) * 24 + u * 160).toFixed(1)} ${((1 - u) * 54 + u * (-18)).toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+      document.getElementById("skyState").textContent = s.altitudeDeg < 6 ? "🌅 Sol bajo en horizonte" : "☀️ Sobre el horizonte";
+    } else {
+      const uN = (el - s.daylightSec) / (86400 - s.daylightSec);
+      sunDot.setAttribute("cx", ((1 - uN) * (1 - uN) * 296 + 2 * (1 - uN) * uN * 160 + uN * uN * 24).toFixed(1));
+      sunDot.setAttribute("cy", ((1 - uN) * (1 - uN) * 54 + 2 * (1 - uN) * uN * 110 + uN * uN * 54).toFixed(1));
+      sunDot.setAttribute("fill", "#38bdf8"); prog.setAttribute("d", "");
+      document.getElementById("skyState").textContent = `🌙 Bajo horizonte (${s.altitudeDeg.toFixed(1)}°)`;
+    }
+  }
+
+  const lonAut = (s.eclipticLon - 180 + 360) % 360, pct = ((lonAut / 360) * 100).toFixed(1);
+  document.getElementById("cycleDayTxt").textContent = `🌍 Ciclo Orbital: Día ${Math.floor((lonAut / 360) * 365) + 1} / 365 (${pct}%)`;
+  document.getElementById("cycleFill").style.width = `${pct}%`;
+  document.getElementById("cycleSeasonTxt").textContent = lonAut < 90 ? "Otoño → Solsticio Inv." : lonAut < 180 ? "Invierno → Equinoccio Prim." : lonAut < 270 ? "Primavera → Solsticio Ver." : "Verano → Equinoccio Otoño";
+
+  const focusStart = ev.sunrise !== null ? wrapSec(ev.sunrise + 3600) : null, exStart = ev.sunset !== null ? wrapSec(ev.sunset - 7200) : null;
+  const blocks = [
+    { name: "🌅 Despertar Natural", desc: "Luz tenue (-12°) a claridad (-6°)", a: ev.nautical, b: ev.civil },
+    { name: "🧠 Desayuno y Enfoque", desc: "1h post-amanecer hasta Cenit Solar", a: focusStart, b: ev.noon },
+    { name: "💪 Ejercicio Óptimo", desc: "Ventana de 2h antes del atardecer", a: exStart, b: ev.sunset },
+    { name: "🌱 Riego de Plantas", desc: "Sin evaporación (noche solar)", a: ev.sunset, b: ev.sunrise }
+  ];
+
+  let activeLabel = "Transición Solar";
+  document.getElementById("bioList").innerHTML = blocks.map(bl => {
+    const isAct = inWindow(civSec, bl.a, bl.b);
+    if (isAct) activeLabel = bl.name.split(" ").slice(1).join(" ");
+    return `<div class="bio-row${isAct ? " active" : ""}"><div><div class="bio-name">${bl.name}</div><div class="bio-desc">${bl.desc}</div></div><div class="bio-time">${fmtAMPM(bl.a)} – ${fmtAMPM(bl.b)}</div></div>`;
+  }).join("");
+  document.getElementById("phaseTag").textContent = activeLabel;
+
+  const list = [{ lbl: "Despertar natural", t: ev.nautical }, { lbl: "Enfoque máximo", t: focusStart }, { lbl: "Cenit Solar", t: ev.noon }, { lbl: "Ejercicio óptimo", t: exStart }, { lbl: "Hora Dorada", t: ev.goldenStart }, { lbl: "Riego nocturno", t: ev.sunset }]
+    .filter(m => m.t !== null).map(m => ({ ...m, rem: wrapSec(m.t - civSec) })).sort((a, b) => a.rem - b.rem);
+  if (list.length) {
+    const nxt = list[0];
+    document.getElementById("nextEventPill").textContent = `⏳ Próximo: ${nxt.lbl} en ${Math.floor(nxt.rem / 3600)}h ${Math.floor((nxt.rem % 3600) / 60)}m`;
+  }
+
+  document.getElementById("goldenVal").textContent = `${fmtAMPM(ev.goldenStart)} – ${fmtAMPM(ev.sunset)}`;
+  const targetSec = ev[document.getElementById("alarmDeg").value];
+  document.getElementById("alarmTargetTxt").textContent = `Disparo: ${fmtAMPM(targetSec)}`;
+  if (alarmOn && targetSec !== null && Math.abs(civSec - targetSec) < 2 && lastCrowDay !== now.getDate()) { lastCrowDay = now.getDate(); crowRooster(false); }
+}
+
+document.getElementById("magnetoLink").href = "https://kautrs." + "github.io/magneto/";
+initApp();
+(function tick() { update(); setTimeout(tick, 1000 - (Date.now() % 1000)); })();
+</script>
+</body>
+</html>
