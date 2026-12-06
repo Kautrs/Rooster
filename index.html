@@ -367,7 +367,7 @@ async function toggleAlarm() {
 
 function shareSolar() {
   const s = TrueSolarEngine.now(lat, lon, alt, new Date());
-  const url = location.protocol.startsWith("http") ? location.href : "https://github.io";
+  const url = location.protocol.startsWith("http") ? location.href : "https://kautrs.github.io/Magneto/";
   const txt = `🐓 En ${cityName} hoy el Cenit Solar es a las ${fmtAMPM(s.ev.noon)} y tenemos ${Math.floor(s.daylightSec / 3600)}h ${Math.floor((s.daylightSec % 3600) / 60)}m de luz real. Sincroniza tu día con Rooster: ${url}`;
   if (navigator.share) navigator.share({ title: "Rooster Solar", text: txt }).catch(() => {});
   else if (navigator.clipboard) { navigator.clipboard.writeText(txt); const b = document.getElementById("shareBtn"); b.textContent = "✅"; setTimeout(() => b.textContent = "📤", 2000); }
