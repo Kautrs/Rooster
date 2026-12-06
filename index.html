@@ -110,7 +110,11 @@ button:hover{border-color:#38bdf8}
       <div class="cycle-top">
         <span id="cycleDayTxt">🌍 Ciclo Orbital: Día -- / 365</span>
                 <div style="display:flex;align-items:center;gap:7px">
-          <span id="cycleSeasonTxt" style="color:#38bdf8">--</span>
+          <div style="display:flex;align-items:center;gap:7px">
+  <span id="cycleSeasonTxt" style="color:#38bdf8">--</span>
+  <a id="magnetoLink" href="https://github.io" target="_blank" style="text-decoration:none;background:rgba(232,121,249,.16);border:1px solid rgba(232,121,249,.45);color:#f5d0fe;padding:2px 7px;border-radius:6px;font-size:.66rem;font-weight:700;white-space:nowrap">🧲 Ver en 3D</a>
+</div>
+
           <a id="magnetoLink" href="#" target="_blank" style="text-decoration:none;background:rgba(232,121,249,.16);border:1px solid rgba(232,121,249,.45);color:#f5d0fe;padding:2px 7px;border-radius:6px;font-size:.66rem;font-weight:700;white-space:nowrap">🧲 Ver en 3D</a>
         </div>
 
@@ -277,7 +281,8 @@ function fmtAMPM(sec, withSec = false) {
   h = h % 12 || 12;
   return withSec ? `${h}:${pad(m)}:${pad(ss)} ${ap}` : `${h}:${pad(m)} ${ap}`;
 }
-
+const mLink = document.getElementById("magnetoLink");
+if (mLink) mLink.href = "https://kautrs." + "github.io/Magneto/";
 function initApp() {
   if (new URLSearchParams(location.search).get("widget") === "1") document.body.classList.add("widget-mode");
   const svgIcon = `<svg xmlns="http://w3.org" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f172a"/><circle cx="64" cy="64" r="42" fill="#f59e0b"/><text x="64" y="80" font-size="56" text-anchor="middle">🐓</text></svg>`;
